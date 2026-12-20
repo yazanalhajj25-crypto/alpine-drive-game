@@ -22,7 +22,7 @@ function makeWheelAssembly(radius=.36){
 export async function createCar(spec,scene){
  const gltf=await loader.loadAsync(spec.asset),root=new THREE.Group(),model=gltf.scene;
  const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
- model.position.sub(center);
+ model.position.sub(center);model.position.y += .58;
  const scale=spec.length/Math.max(size.x,size.z);model.scale.setScalar(scale);
  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.envMapIntensity=1.25}}});
  root.add(model);
