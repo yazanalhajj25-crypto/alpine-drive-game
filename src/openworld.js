@@ -63,6 +63,40 @@ export function makeCity(scene){
   tower.position.set(cx,0,cz);tower.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(tower);
   city.colliders.push({x:cx,z:cz,w:32,d:32,h:40});
  }
+
+ // Dense mixed-use boulevard around the player spawn: glass shopfronts,
+ // shaded arcades, stone cladding, signage and upper residential floors.
+ {
+  const shopGlass=new THREE.MeshPhysicalMaterial({color:0x668b9b,metalness:.28,roughness:.16,transparent:true,opacity:.82,clearcoat:.9});
+  const stone=mat(0xc4b9a6,.72,.08),dark=mat(0x25343c,.42,.3),gold=mat(0xb18a5b,.38,.65);
+  const makeBlock=(x,z,w,d,h,accent)=>{
+   const g=new THREE.Group();
+   const base=new THREE.Mesh(new THREE.BoxGeometry(w,3.8,d),stone);base.position.y=1.9;g.add(base);
+   const upper=new THREE.Mesh(new THREE.BoxGeometry(w-1,h-4,d-1),accent?shopGlass:dark);upper.position.y=3.8+(h-4)/2;g.add(upper);
+   const canopy=new THREE.Mesh(new THREE.BoxGeometry(w+1,.35,d+1),gold);canopy.position.y=4;g.add(canopy);
+   const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.7,.5,d+.7),dark);roof.position.y=h;g.add(roof);
+   for(let side of [-1,1])for(let i=0;i<Math.floor(w/3);i++){
+    const win=new THREE.Mesh(new THREE.BoxGeometry(2.35,2.65,.08),shopGlass);win.position.set(-w/2+1.7+i*3,1.95,side*(d/2+.06));g.add(win);
+    const mullion=new THREE.Mesh(new THREE.BoxGeometry(.07,2.7,.12),gold);mullion.position.set(-w/2+2.85+i*3,1.95,side*(d/2+.12));g.add(mullion);
+   }
+   for(let floor=0;floor<Math.floor((h-5)/3.3);floor++)for(let i=0;i<Math.floor(w/3.2);i++){
+    const win=new THREE.Mesh(new THREE.BoxGeometry(1.75,1.55,.07),shopGlass);win.position.set(-w/2+2+i*3.1,5.2+floor*3.3,d/2+.06);g.add(win);
+    const slab=new THREE.Mesh(new THREE.BoxGeometry(2.3,.12,.7),gold);slab.position.set(-w/2+2+i*3.1,4.35+floor*3.3,d/2+.32);g.add(slab);
+   }
+   g.position.set(x,0,z);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);
+   city.colliders.push({x,z,w:w+.8,d:d+.8,h});
+  };
+  makeBlock(-29,29,25,19,16,true);
+  makeBlock(29,-29,25,19,19,true);
+  makeBlock(-29,-29,25,19,13,false);
+  makeBlock(29,29,25,19,16,true);
+  // Palm-lined paved forecourts and stainless bollards.
+  for(const [x,z] of [[-13,25],[13,-25],[-13,-25],[13,25]]){
+   const planter=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.8,.65,16),stone);planter.position.set(x,.32,z);scene.add(planter);
+   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,5,9),mat(0x795b3c));trunk.position.set(x,3,z);scene.add(trunk);
+   const fronds=new THREE.Group();for(let k=0;k<8;k++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.35,4,7),mat(0x286044));leaf.position.set(Math.cos(k*Math.PI/4)*1.3,5.1,Math.sin(k*Math.PI/4)*1.3);leaf.rotation.z=-Math.PI/2+Math.cos(k*Math.PI/4)*.35;leaf.rotation.x=Math.sin(k*Math.PI/4)*.35;fronds.add(leaf)}fronds.position.set(x,0,z);scene.add(fronds);
+  }
+ }
  // Raised kerbs, zebra crossings and paved pedestrian corners at the main junctions.
  const crossMat=mat(0xe8e8df,.86),paver=mat(0x9c9b91,.9);
  for(let ix=-4;ix<=4;ix++)for(let iz=-4;iz<=4;iz++){
