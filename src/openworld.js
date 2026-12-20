@@ -12,10 +12,29 @@ export function makeCity(scene){
  const palette=[0x8e7968,0x9b9b91,0x657b84,0xb1a18c,0x6d7772,0x8c7271,0x777d8a];
  for(let gx=-4;gx<4;gx++)for(let gz=-4;gz<4;gz++){if(gx===-1&&gz===2)continue;const cx=gx*90+45,cz=gz*90+45;for(let b=0;b<3;b++){
   const x=cx+(b-1)*21+(Math.random()-.5)*5,z=cz+(Math.random()-.5)*28,w=13+Math.random()*7,d=13+Math.random()*9,h=12+Math.random()*(b===1?42:25);
-  const group=new THREE.Group(),base=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(palette[Math.floor(Math.random()*palette.length)]));base.position.y=h/2;base.castShadow=true;base.receiveShadow=true;group.add(base);
-  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.35,.45,d+.35),mat(0x42484a));roof.position.y=h+.2;group.add(roof);
-  const winMat=mat(0x263f4b,.22,.4),floors=Math.max(2,Math.floor(h/3.3)),cols=Math.max(2,Math.floor(w/2.8));
-  for(const side of [-1,1])for(let floor=0;floor<floors;floor++)for(let col=0;col<cols;col++){const wx=-w/2+1.5+col*(w-3)/(cols-1),wy=1.9+floor*3.1,wz=side*(d/2+.055);const win=new THREE.Mesh(new THREE.BoxGeometry(.95,1.35,.09),winMat);win.position.set(wx,wy,wz);group.add(win);const win2=new THREE.Mesh(new THREE.BoxGeometry(.09,1.35,.95),winMat);win2.position.set(side*(w/2+.055),wy,-d/2+1.5+col*(d-3)/(cols-1));group.add(win2)}
+  const group=new THREE.Group(),facade=mat(palette[Math.floor(Math.random()*palette.length)],.72,.08);
+  // Individually shaped building footprint with softened corners and a stepped crown.
+  const footprint=new THREE.Shape();footprint.moveTo(-w*.5+1,-d*.5);footprint.lineTo(w*.5-1.4,-d*.5);footprint.lineTo(w*.5,-d*.5+1.4);footprint.lineTo(w*.5,d*.5-1);footprint.lineTo(w*.5-1,d*.5);footprint.lineTo(-w*.5+1.2,d*.5);footprint.lineTo(-w*.5,d*.5-1.2);footprint.lineTo(-w*.5,-d*.5+1);footprint.closePath();
+  const shellGeo=new THREE.ExtrudeGeometry(footprint,{depth:h,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.12,bevelThickness:.12});shellGeo.rotateX(-Math.PI/2);shellGeo.computeVertexNormals();
+  const shell=new THREE.Mesh(shellGeo,facade);shell.castShadow=true;shell.receiveShadow=true;group.add(shell);
+  const crownGeo=new THREE.ExtrudeGeometry(footprint,{depth:.38,bevelEnabled:true,bevelSegments:1,steps:1,bevelSize:.08,bevelThickness:.08});crownGeo.rotateX(-Math.PI/2);
+  const roof=new THREE.Mesh(crownGeo,mat(0x42484a,.62,.22));roof.position.y=h;roof.castShadow=true;group.add(roof);
+  const floors=Math.max(2,Math.floor(h/3.3)),cols=Math.max(2,Math.floor(w/2.8));
+  const glassA=new THREE.MeshPhysicalMaterial({color:0x8ca6ad,metalness:.38,roughness:.19,clearcoat:.8,clearcoatRoughness:.16});
+  const glassB=new THREE.MeshStandardMaterial({color:0x263f4b,metalness:.3,roughness:.24,emissive:0x26333a,emissiveIntensity:.18});
+  for(const side of [-1,1])for(let floor=0;floor<floors;floor++)for(let col=0;col<cols;col++){
+   const wx=-w/2+1.5+col*(w-3)/(cols-1),wy=1.9+floor*3.1,wz=side*(d/2+.07),material=((floor+col+Math.floor(x))%5===0)?glassB:glassA;
+   const win=new THREE.Mesh(new THREE.BoxGeometry(.98,1.42,.075),material);win.position.set(wx,wy,wz);group.add(win);
+   const win2=new THREE.Mesh(new THREE.BoxGeometry(.075,1.42,.98),material);win2.position.set(side*(w/2+.07),wy,-d/2+1.5+col*(d-3)/(cols-1));group.add(win2);
+   if(floor>0&&floor%2===0&&col%2===0){const balcony=new THREE.Mesh(new THREE.BoxGeometry(1.35,.12,.72),mat(0xaaa99f,.68,.12));balcony.position.set(wx,wy-.78,wz+side*.32);group.add(balcony);const rail=new THREE.Mesh(new THREE.BoxGeometry(1.28,.42,.045),mat(0x68777b,.3,.7));rail.position.set(wx,wy-.55,wz+side*.62);group.add(rail)}
+  }
+  // Ground-floor retail glazing, entrance portals and restrained architectural fins.
+  for(const side of [-1,1])for(let col=0;col<Math.max(2,Math.floor(w/4));col++){
+   const sx=-w/2+2+col*(w-4)/(Math.max(2,Math.floor(w/4))-1);
+   const shop=new THREE.Mesh(new THREE.BoxGeometry(2.3,2.5,.08),glassA);shop.position.set(sx,1.55,side*(d/2+.085));group.add(shop);
+   const lintel=new THREE.Mesh(new THREE.BoxGeometry(2.6,.16,.2),mat(0xc3b9a7,.7));lintel.position.set(sx,2.88,side*(d/2+.1));group.add(lintel);
+  }
+  for(let fin=-1;fin<=1;fin+=2){const rib=new THREE.Mesh(new THREE.BoxGeometry(.18,h,d+.2),mat(0xc4c0b6,.58,.12));rib.position.set(fin*(w/2-.45),h/2,0);group.add(rib)}
   group.position.set(x,0,z);scene.add(group);city.colliders.push({x,z,w:w+1,d:d+1,h});city.districts.push({x,z,name:gz<0?'OLD TOWN':gx>1?'DOWNTOWN':'RESIDENTIAL'});
  }}
  for(let x=-360;x<=360;x+=45)for(let z=-360;z<=360;z+=45){if((x>=-90&&x<=0&&z>=180&&z<=270)||Math.abs(x%90)<15||Math.abs(z%90)<15)continue;const tree=new THREE.Group(),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,3,7),mat(0x5a4431));trunk.position.y=1.5;tree.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.ConeGeometry(2.1-i*.35,3.2,8),mat(0x315a3b));crown.position.y=3.4+i*1.5;tree.add(crown)}tree.position.set(x+(Math.random()-.5)*12,0,z+(Math.random()-.5)*12);scene.add(tree)}
