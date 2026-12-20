@@ -12,6 +12,23 @@ export const CAR_CATALOG = [
  {id:'sport',name:'Rossa GT',type:'Sports Coupe',mass:1390,power:420,topSpeed:292,wheelBase:2.65,track:1.62,asset:ASSETS.sport,length:4.45}
 ];
 const loader=new GLTFLoader();
+const modelCache=new Map();
+export async function loadCarVisual(spec){
+ let pending=modelCache.get(spec.asset);
+ if(!pending){pending=loader.loadAsync(spec.asset);modelCache.set(spec.asset,pending)}
+ const gltf=await pending,model=gltf.scene.clone(true),root=new THREE.Group();
+ model.updateMatrixWorld(true);
+ let bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
+ if(size.x>size.z)model.rotation.y=Math.PI/2;
+ model.updateMatrixWorld(true);bounds=new THREE.Box3().setFromObject(model);
+ const dimensions=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+ const length=Math.max(dimensions.x,dimensions.z),scale=spec.length/length;
+ model.position.set(-center.x,-bounds.min.y,-center.z);
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material=o.material.clone();if('envMapIntensity' in o.material)o.material.envMapIntensity=1.15}}});
+ root.scale.setScalar(scale);root.add(model);
+ root.userData={assetLoaded:true,spec,wheels:[],model};
+ return root;
+}
 function makeWheelAssembly(radius=.36){
  const pivot=new THREE.Group(),rubber=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,.28,32),new THREE.MeshStandardMaterial({color:0x111315,roughness:.9}));
  rubber.rotation.z=Math.PI/2;rubber.castShadow=true;pivot.add(rubber);
