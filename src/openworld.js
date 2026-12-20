@@ -10,7 +10,7 @@ export function makeCity(scene){
    for(let t=-420;t<440;t+=18){const dash=new THREE.Mesh(new THREE.BoxGeometry(axis==='z'?.18:5,.025,axis==='z'?5:.18),lineMat);dash.position.set(axis==='z'?pos:t,-.095,axis==='z'?t:pos);scene.add(dash)}
   }}
  const palette=[0x8e7968,0x9b9b91,0x657b84,0xb1a18c,0x6d7772,0x8c7271,0x777d8a];
- for(let gx=-4;gx<4;gx++)for(let gz=-4;gz<4;gz++){if(gx===-1&&gz===2)continue;const cx=gx*90+45,cz=gz*90+45;for(let b=0;b<3;b++){
+ for(let gx=-4;gx<4;gx++)for(let gz=-4;gz<4;gz++){if((gx===-1&&gz===2)||(gx===0&&gz===0))continue;const cx=gx*90+45,cz=gz*90+45;for(let b=0;b<3;b++){
   const x=cx+(b-1)*21+(Math.random()-.5)*5,z=cz+(Math.random()-.5)*28,w=13+Math.random()*7,d=13+Math.random()*9,h=12+Math.random()*(b===1?42:25);
   const group=new THREE.Group(),facade=mat(palette[Math.floor(Math.random()*palette.length)],.72,.08);
   // Individually shaped building footprint with softened corners and a stepped crown.
@@ -37,6 +37,44 @@ export function makeCity(scene){
   for(let fin=-1;fin<=1;fin+=2){const rib=new THREE.Mesh(new THREE.BoxGeometry(.18,h,d+.2),mat(0xc4c0b6,.58,.12));rib.position.set(fin*(w/2-.45),h/2,0);group.add(rib)}
   group.position.set(x,0,z);scene.add(group);city.colliders.push({x,z,w:w+1,d:d+1,h});city.districts.push({x,z,name:gz<0?'OLD TOWN':gx>1?'DOWNTOWN':'RESIDENTIAL'});
  }}
+
+ // Signature contemporary Gulf business tower: curved blue-glass curtain wall,
+ // warm recessed floor bands, rounded balconies and an illuminated retail podium.
+ {
+  const tower=new THREE.Group(),cx=45,cz=45;
+  const glass=new THREE.MeshPhysicalMaterial({color:0x245b83,metalness:.48,roughness:.17,clearcoat:1,clearcoatRoughness:.12});
+  const darkGlass=new THREE.MeshPhysicalMaterial({color:0x102b43,metalness:.42,roughness:.2,clearcoat:.8});
+  const bronze=mat(0xb88a5a,.32,.68),warm= new THREE.MeshStandardMaterial({color:0xffd6a0,emissive:0xffa94d,emissiveIntensity:.42});
+  const podium=new THREE.Mesh(new THREE.CylinderGeometry(15,16,5,48),glass);podium.position.y=2.5;tower.add(podium);
+  const podiumBase=new THREE.Mesh(new THREE.CylinderGeometry(16,16.5,.55,48),bronze);podiumBase.position.y=.35;tower.add(podiumBase);
+  const floors=9;
+  for(let i=0;i<floors;i++){
+   const y=5+i*3.45,r=12.8-i*.12;
+   const level=new THREE.Mesh(new THREE.CylinderGeometry(r,r+.15,2.95,48,1,true),i%3===0?darkGlass:glass);level.position.y=y+1.45;tower.add(level);
+   const band=new THREE.Mesh(new THREE.TorusGeometry(r+.18,.22,8,64),bronze);band.rotation.x=Math.PI/2;band.position.y=y+.08;tower.add(band);
+   const balcony=new THREE.Mesh(new THREE.TorusGeometry(r+.65,.12,6,64),mat(0x9caeb5,.28,.72));balcony.rotation.x=Math.PI/2;balcony.position.y=y+2.85;tower.add(balcony);
+   for(let a=0;a<32;a++){const angle=a*Math.PI/16,fin=new THREE.Mesh(new THREE.BoxGeometry(.12,2.5,.16),bronze);fin.position.set(Math.cos(angle)*(r+.04),y+1.45,Math.sin(angle)*(r+.04));fin.rotation.y=-angle;tower.add(fin)}
+   for(let a=0;a<12;a++){const angle=a*Math.PI/6,light=new THREE.Mesh(new THREE.BoxGeometry(1.1,.07,.08),warm);light.position.set(Math.cos(angle)*(r+.08),y+.28,Math.sin(angle)*(r+.08));light.rotation.y=-angle;tower.add(light)}
+  }
+  const crown=new THREE.Mesh(new THREE.CylinderGeometry(10.7,11.8,2.2,48),bronze);crown.position.y=37.3;tower.add(crown);
+  const roof=new THREE.Mesh(new THREE.CylinderGeometry(9.6,10.7,.45,48),mat(0x1c3445,.3,.65));roof.position.y=38.6;tower.add(roof);
+  const groundFloor=new THREE.Mesh(new THREE.CylinderGeometry(15.2,15.2,3.8,48,1,true),new THREE.MeshPhysicalMaterial({color:0x9bb8c2,metalness:.22,roughness:.12,transparent:true,opacity:.78}));groundFloor.position.y=4.35;tower.add(groundFloor);
+  for(let a=0;a<24;a++){const angle=a*Math.PI/12,post=new THREE.Mesh(new THREE.BoxGeometry(.18,3.7,.18),mat(0xe0d5c5,.4,.3));post.position.set(Math.cos(angle)*15.1,4.3,Math.sin(angle)*15.1);tower.add(post)}
+  tower.position.set(cx,0,cz);tower.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(tower);
+  city.colliders.push({x:cx,z:cz,w:32,d:32,h:40});
+ }
+ // Raised kerbs, zebra crossings and paved pedestrian corners at the main junctions.
+ const crossMat=mat(0xe8e8df,.86),paver=mat(0x9c9b91,.9);
+ for(let ix=-4;ix<=4;ix++)for(let iz=-4;iz<=4;iz++){
+  const x=ix*90,z=iz*90;
+  for(const side of [-1,1])for(let n=0;n<7;n++){
+   const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.05,.035,5.2),crossMat);stripe.position.set(x+side*(5.1+n*1.45),-.075,z+11.7);scene.add(stripe);
+   const stripe2=new THREE.Mesh(new THREE.BoxGeometry(5.2,.035,1.05),crossMat);stripe2.position.set(x+11.7,z+side*(5.1+n*1.45),-.075);scene.add(stripe2);
+  }
+  for(const sx of [-1,1])for(const sz of [-1,1]){
+   const corner=new THREE.Mesh(new THREE.BoxGeometry(5.4,.09,5.4),paver);corner.position.set(x+sx*11.8,-.045,z+sz*11.8);scene.add(corner);
+  }
+ }
  for(let x=-360;x<=360;x+=45)for(let z=-360;z<=360;z+=45){if((x>=-90&&x<=0&&z>=180&&z<=270)||Math.abs(x%90)<15||Math.abs(z%90)<15)continue;const tree=new THREE.Group(),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,3,7),mat(0x5a4431));trunk.position.y=1.5;tree.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.ConeGeometry(2.1-i*.35,3.2,8),mat(0x315a3b));crown.position.y=3.4+i*1.5;tree.add(crown)}tree.position.set(x+(Math.random()-.5)*12,0,z+(Math.random()-.5)*12);scene.add(tree)}
  for(let x=-400;x<=400;x+=45)for(let z=-400;z<=400;z+=45){if(Math.abs(x%90)>8&&Math.abs(z%90)>8)continue;const pole=new THREE.Group(),shaft=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,6,8),mat(0x30383b,.35,.7));shaft.position.y=3;pole.add(shaft);const arm=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,1.4),mat(0x30383b));arm.position.set(0,5.8,.55);pole.add(arm);const bulb=new THREE.Mesh(new THREE.BoxGeometry(.55,.16,.7),new THREE.MeshStandardMaterial({color:0xffe5b0,emissive:0xffcc77,emissiveIntensity:.7}));bulb.position.set(0,5.7,1.1);pole.add(bulb);pole.position.set(x,0,z);scene.add(pole)}
  return city;
