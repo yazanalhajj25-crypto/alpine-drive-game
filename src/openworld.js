@@ -123,4 +123,62 @@ export function makeVehicle(color=0x9c3030){
  const lamps=new THREE.MeshStandardMaterial({color:0xfff0cf,emissive:0xffdba0,emissiveIntensity:1.8});for(const x of [-.65,.65]){const l=new THREE.Mesh(new THREE.BoxGeometry(.38,.16,.07),lamps);l.position.set(x,.75,2.2);root.add(l);const tail=new THREE.Mesh(new THREE.BoxGeometry(.35,.16,.07),new THREE.MeshStandardMaterial({color:0xe21d18,emissive:0x9b0700}));tail.position.set(x,.72,-2.2);root.add(tail)}
  root.userData={wheels};return root;
 }
-export function makePerson(){const root=new THREE.Group(),skin=mat(0xc99470),shirt=mat(0x344f70),pants=mat(0x242c35),shoe=mat(0x171a1d),capsule=(r,h,m)=>new THREE.Mesh(new THREE.CapsuleGeometry(r,h,4,8),m);const torso=capsule(.25,.52,shirt);torso.position.y=1.25;root.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.18,16,12),skin);head.position.y=1.72;root.add(head);const limbs=[];for(const x of [-.14,.14]){const leg=capsule(.09,.48,pants);leg.position.set(x,.55,0);root.add(leg);limbs.push(leg);const arm=capsule(.07,.43,shirt);arm.position.set(x*2,1.28,0);root.add(arm);limbs.push(arm);const foot=new THREE.Mesh(new THREE.BoxGeometry(.16,.1,.3),shoe);foot.position.set(x,.16,.08);root.add(foot)}root.userData.limbs=limbs;return root}
+export function makePerson(){
+ const root=new THREE.Group();
+ const skin=new THREE.MeshStandardMaterial({color:0xb98262,roughness:.82});
+ const skinLight=new THREE.MeshStandardMaterial({color:0xc58d6d,roughness:.78});
+ const hair=new THREE.MeshStandardMaterial({color:0x171514,roughness:.9});
+ const hairDark=new THREE.MeshStandardMaterial({color:0x24201d,roughness:.92});
+ const coat=new THREE.MeshStandardMaterial({color:0xf0eee7,roughness:.86});
+ const coatShade=new THREE.MeshStandardMaterial({color:0xd5d2ca,roughness:.9});
+ const piping=new THREE.MeshStandardMaterial({color:0x22282a,roughness:.7});
+ const blue=new THREE.MeshStandardMaterial({color:0x078fc4,roughness:.8});
+ const trouser=new THREE.MeshStandardMaterial({color:0x55585b,roughness:.94});
+ const shoe=new THREE.MeshStandardMaterial({color:0x252728,roughness:.9});
+ const eyeWhite=new THREE.MeshStandardMaterial({color:0xf3eee8,roughness:.65});
+ const iris=new THREE.MeshStandardMaterial({color:0x30231c,roughness:.45});
+ const capsule=(r,h,m)=>new THREE.Mesh(new THREE.CapsuleGeometry(r,h,5,10),m);
+ const torso=new THREE.Mesh(new THREE.BoxGeometry(.58,.72,.32),coat);torso.position.y=1.12;root.add(torso);
+ const collar=new THREE.Mesh(new THREE.BoxGeometry(.3,.12,.34),coatShade);collar.position.set(0,1.51,.005);root.add(collar);
+ // Chef coat front placket and dark piping.
+ const seam=new THREE.Mesh(new THREE.BoxGeometry(.025,.68,.018),piping);seam.position.set(.105,1.13,.172);root.add(seam);
+ const edge=new THREE.Mesh(new THREE.BoxGeometry(.018,.62,.02),piping);edge.position.set(-.19,1.13,.17);root.add(edge);
+ for(let i=0;i<4;i++){const button=new THREE.Mesh(new THREE.SphereGeometry(.018,8,8),piping);button.position.set(.075,1.38-i*.15,.185);root.add(button)}
+ const apron=new THREE.Mesh(new THREE.BoxGeometry(.43,.5,.035),coat);apron.position.set(0,.94,.18);root.add(apron);
+ const limbs=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.34,1.36,0);root.add(arm);
+  const upper=capsule(.085,.34,coat);upper.position.y=-.18;arm.add(upper);
+  const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.092,.092,.13,12),blue);cuff.position.y=-.39;arm.add(cuff);
+  const fore=capsule(.09,.28,blue);fore.position.y=-.58;arm.add(fore);
+  const hand=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),skinLight);hand.position.y=-.79;arm.add(hand);
+  limbs.push(arm);
+  const leg=new THREE.Group();leg.position.set(side*.15,.73,0);root.add(leg);
+  const thigh=capsule(.105,.34,trouser);thigh.position.y=-.2;leg.add(thigh);
+  const shin=capsule(.09,.32,trouser);shin.position.y=-.51;leg.add(shin);
+  const boot=new THREE.Mesh(new THREE.BoxGeometry(.19,.12,.32),shoe);boot.position.set(0,-.73,.07);leg.add(boot);
+  limbs.push(leg);
+ }
+ // Face shaped to resemble the reference: short dark hair, soft jaw, dark eyes and brows.
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.09,.105,.18,12),skin);neck.position.y=1.57;root.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.205,24,20),skin);head.scale.set(.92,1.12,.88);head.position.set(0,1.82,.015);root.add(head);
+ const jaw=new THREE.Mesh(new THREE.SphereGeometry(.155,20,16),skin);jaw.scale.set(1,.68,.82);jaw.position.set(0,1.72,.055);root.add(jaw);
+ const ears=[];
+ for(const side of [-1,1]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.052,12,10),skin);ear.scale.set(.55,1,.45);ear.position.set(side*.195,1.82,.01);root.add(ear);ears.push(ear)}
+ const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.212,24,16,0,Math.PI*2,0,Math.PI*.58),hair);hairCap.scale.set(1.02,.83,.96);hairCap.position.set(0,1.94,-.012);root.add(hairCap);
+ const fringe=new THREE.Mesh(new THREE.SphereGeometry(.17,20,12),hairDark);fringe.scale.set(1,.32,.6);fringe.position.set(0,1.94,.15);root.add(fringe);
+ for(const side of [-1,1]){
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.027,12,10),eyeWhite);eye.scale.set(1,.72,.45);eye.position.set(side*.075,1.84,.193);root.add(eye);
+  const pupil=new THREE.Mesh(new THREE.SphereGeometry(.013,10,8),iris);pupil.position.set(side*.075,1.84,.207);root.add(pupil);
+  const brow=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.025),hair);brow.position.set(side*.075,1.89,.19);brow.rotation.z=side*-.08;root.add(brow);
+ }
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(.038,12,10),skinLight);nose.scale.set(.72,1,.7);nose.position.set(0,1.79,.21);root.add(nose);
+ const mouth=new THREE.Mesh(new THREE.BoxGeometry(.07,.012,.014),new THREE.MeshStandardMaterial({color:0x603d34}));mouth.position.set(0,1.735,.19);root.add(mouth);
+ // Translucent disposable hair net and chef cap silhouette.
+ const net=new THREE.Mesh(new THREE.SphereGeometry(.226,24,16,0,Math.PI*2,0,Math.PI*.62),new THREE.MeshPhysicalMaterial({color:0xe6edf0,transparent:true,opacity:.36,roughness:.8,side:THREE.DoubleSide}));net.scale.set(1.04,1.12,1.02);net.position.set(0,1.97,-.005);root.add(net);
+ const netBand=new THREE.Mesh(new THREE.TorusGeometry(.204,.018,8,28),coatShade);netBand.position.set(0,1.91,0);netBand.rotation.x=Math.PI/2;root.add(netBand);
+ // Blue disposable oversleeves, as in the bakery-floor photograph.
+ root.scale.setScalar(1.02);
+ root.userData={limbs,walkPhase:Math.random()*6.28};
+ return root;
+}
