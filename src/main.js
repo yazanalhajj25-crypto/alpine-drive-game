@@ -15,7 +15,7 @@ for(let i=0;i<24;i++){
 const player=makePerson();player.position.set(4,0,4);scene.add(player);const parked=[];
 for(let i=0;i<12;i++){const v=makeVehicle(colors[(i+2)%colors.length]);v.position.set(i===0?15:(i%2?14:-14),0,i===0?4:-300+i*48);v.rotation.y=i%2?Math.PI/2:-Math.PI/2;scene.add(v);vehicleRoots.push(v);parked.push(v)}
 const recipeBase=addRecipeFactory(scene,city.colliders);
-const recipeTruck=makeRecipeTruck();recipeTruck.position.copy(recipeBase.garage).add(new THREE.Vector3(0,0,9));recipeTruck.rotation.y=Math.PI;scene.add(recipeTruck);parked.push(recipeTruck);
+const recipeTruck=makeRecipeTruck();recipeTruck.position.copy(recipeBase.garage).add(new THREE.Vector3(0,0,9));recipeTruck.rotation.y=0;scene.add(recipeTruck);parked.push(recipeTruck);
 
 // Replace procedural placeholder cars with a licensed, textured GLB vehicle.
 const carLoader=new GLTFLoader();
