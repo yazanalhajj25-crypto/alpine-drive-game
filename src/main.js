@@ -16,7 +16,13 @@ for(let i=0;i<24;i++){
  else{v.position.set(progress,0,road+(dir>0?-3.2:3.2));v.rotation.y=dir>0?Math.PI/2:-Math.PI/2}
  scene.add(v);vehicleRoots.push(v);traffic.push({mesh:v,speed:9+(i%5)*1.4,axis,dir});
 }
-const player=makePerson();player.position.set(4,0,4);scene.add(player);const parked=[];
+const player=makePerson();player.position.set(4,0,4);scene.add(player);
+const chefNPCs=[];
+for(let i=0;i<4;i++){
+ const npc=makePerson();npc.position.set([-22,22,-34,38][i],0,[18,-26,-42,46][i]);npc.rotation.y=[.5,2.2,-.8,1.4][i];scene.add(npc);
+ chefNPCs.push({mesh:npc,waypoint:new THREE.Vector3(npc.position.x+(i%2?18:-16),0,npc.position.z+(i%2?-22:24)),pause:0,pace:1.05+(i%3)*.18});
+}
+const parked=[];
 for(let i=0;i<12;i++){const v=makeVehicle(colors[(i+2)%colors.length]);v.position.set(i===0?15:(i%2?14:-14),0,i===0?4:-300+i*48);v.rotation.y=i%2?Math.PI/2:-Math.PI/2;scene.add(v);vehicleRoots.push(v);parked.push(v)}
 const recipeBase=addRecipeFactory(scene,city.colliders);
 const recipeTruck=makeRecipeTruck();recipeTruck.position.copy(recipeBase.garage).add(new THREE.Vector3(0,0,3));recipeTruck.rotation.y=0;scene.add(recipeTruck);parked.push(recipeTruck);
@@ -51,7 +57,13 @@ function drawMap(){const c=document.querySelector('#map'),ctx=c.getContext('2d')
 let last=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.04);last=now;if(started){weather.update(dt,inCar&&activeCar?activeCar.position:player.position);
  if(inCar&&activeCar){if(audioCtx&&engineOsc){engineOsc.frequency.setTargetAtTime(48+Math.abs(speed)*2.5,audioCtx.currentTime,.08);engineGain.gain.setTargetAtTime(.018+Math.min(Math.abs(speed)/900,.045),audioCtx.currentTime,.12)}signalClock+=dt;const gas=Math.max(input.gas,keys.w||keys.arrowup?1:0),brake=Math.max(input.brake,keys.s||keys.arrowdown?1:0),steer=input.steer||((keys.a||keys.arrowleft)?-1:0)+((keys.d||keys.arrowright)?1:0);speed+=(gas*19-brake*28-speed*1.3)*dt;speed=THREE.MathUtils.clamp(speed,-12,52);heading+=steer*dt*(.7+Math.abs(speed)*.022)*Math.sign(speed||1);const dir=new THREE.Vector3(Math.sin(heading),0,Math.cos(heading)),next=activeCar.position.clone().addScaledVector(dir,speed*dt);if(!blocked(next))activeCar.position.copy(next);else speed*=-.22;activeCar.rotation.y=heading;activeCar.userData.wheels.forEach(w=>{w.p.rotation.y=w.front?steer*.4:0;w.t.rotation.x-=speed*dt/.39});document.querySelector('#speed').textContent=Math.round(Math.abs(speed)*3.6);if(Math.abs(speed)>2){document.querySelector('#missionTitle').textContent='DELIVERY RUN';document.querySelector('#missionText').textContent='Explore downtown and find your next destination.'}}
  else{const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);heading+=(s||input.steer)*dt*2.4;const move=f||((input.gas?1:0)-(input.brake?1:0));const dir=new THREE.Vector3(Math.sin(heading),0,Math.cos(heading)),next=player.position.clone().addScaledVector(dir,move*dt*(keys.shift?7:3.5));if(!blocked(next))player.position.copy(next);player.rotation.y=heading;player.userData.limbs.forEach((l,i)=>l.rotation.x=Math.sin(now*.012+i*Math.PI)*.45*Math.abs(move));document.querySelector('#speed').textContent='—'}
- for(const npc of traffic){const m=npc.mesh;if(npc.axis==='z'){m.position.z+=npc.speed*npc.dir*dt;if(m.position.z>455)m.position.z=-455;if(m.position.z< -455)m.position.z=455;m.rotation.y=npc.dir>0?0:Math.PI}else{m.position.x+=npc.speed*npc.dir*dt;if(m.position.x>455)m.position.x=-455;if(m.position.x< -455)m.position.x=455;m.rotation.y=npc.dir>0?Math.PI/2:-Math.PI/2}}
+ for(const walker of chefNPCs){
+ const p=walker.mesh.position,goal=walker.waypoint,delta=new THREE.Vector3(goal.x-p.x,0,goal.z-p.z),distance=delta.length();
+ if(distance<1.6){walker.pause+=dt;if(walker.pause>1.5){walker.pause=0;const angle=Math.random()*Math.PI*2,r=12+Math.random()*24;walker.waypoint.set(THREE.MathUtils.clamp(p.x+Math.cos(angle)*r,-70,70),0,THREE.MathUtils.clamp(p.z+Math.sin(angle)*r,-70,70))}}
+ else{delta.normalize();p.addScaledVector(delta,walker.pace*dt);walker.mesh.rotation.y=Math.atan2(delta.x,delta.z)}
+ const walking=distance>=1.6;walker.mesh.userData.limbs.forEach((limb,i)=>{limb.rotation.x=walking?Math.sin(now*.006*walker.pace+i*Math.PI)*.48:0});
+}
+for(const npc of traffic){const m=npc.mesh;if(npc.axis==='z'){m.position.z+=npc.speed*npc.dir*dt;if(m.position.z>455)m.position.z=-455;if(m.position.z< -455)m.position.z=455;m.rotation.y=npc.dir>0?0:Math.PI}else{m.position.x+=npc.speed*npc.dir*dt;if(m.position.x>455)m.position.x=-455;if(m.position.x< -455)m.position.x=455;m.rotation.y=npc.dir>0?Math.PI/2:-Math.PI/2}}
  if(inCar&&activeCar){const blinkOn=signal!=='off'&&Math.floor(signalClock*3)%2===0;for(const side of [-1,1]){let lamp=activeCar.getObjectByName('recipe-indicator-'+side);if(!lamp){lamp=new THREE.Mesh(new THREE.BoxGeometry(.28,.16,.08),new THREE.MeshBasicMaterial({color:0xffa21a}));lamp.name='recipe-indicator-'+side;lamp.position.set(side*.83,.85,2.17);activeCar.add(lamp)}lamp.visible=blinkOn&&(signal==='left'?side===-1:signal==='right'?side===1:false)}}
  const target=inCar?activeCar.position:player.position,offset=new THREE.Vector3(Math.sin(lookX)*6.5,4.1,-Math.cos(lookX)*6.5);camera.position.lerp(target.clone().add(offset),.09);camera.lookAt(target.clone().add(new THREE.Vector3(0,1.2,0)));drawMap()}
  renderer.render(scene,camera)}
