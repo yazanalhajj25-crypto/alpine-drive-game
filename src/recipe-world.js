@@ -52,7 +52,7 @@ export function addRecipeFactory(scene,colliders){
  return {position:new THREE.Vector3(-45,0,225),garage:new THREE.Vector3(-45,0,237)};
 }
 export function makeRecipeTruck(){
- const g=new THREE.Group(),paint=mat(0xb91f2b,.38,.18),white=mat(0xf0eee8),glass=mat(0x182f3b,.16,.45),rubber=mat(0x111315,.95),rim=mat(0x9da5a8,.3,.8);
+ const g=new THREE.Group(),paint=mat(0xb91f2b,.38,.18),white=mat(0xf0eee8),glass=mat(0x182f3b,.16,.45),dark=mat(0x252c30),rubber=mat(0x111315,.95),rim=mat(0x9da5a8,.3,.8);
  const mesh=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
  mesh(new THREE.BoxGeometry(2.55,2.15,3.7),white,0,1.9,-1.2);
  mesh(new THREE.BoxGeometry(2.58,.16,3.72),paint,0,2.95,-1.2);
