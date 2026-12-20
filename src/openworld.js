@@ -10,7 +10,7 @@ export function makeCity(scene){
    for(let t=-420;t<440;t+=18){const dash=new THREE.Mesh(new THREE.BoxGeometry(axis==='z'?.18:5,.025,axis==='z'?5:.18),lineMat);dash.position.set(axis==='z'?pos:t,-.095,axis==='z'?t:pos);scene.add(dash)}
   }}
  const palette=[0x8e7968,0x9b9b91,0x657b84,0xb1a18c,0x6d7772,0x8c7271,0x777d8a];
- for(let gx=-4;gx<4;gx++)for(let gz=-4;gz<4;gz++){const cx=gx*90+45,cz=gz*90+45;for(let b=0;b<3;b++){
+ for(let gx=-4;gx<4;gx++)for(let gz=-4;gz<4;gz++){if(gx===-1&&gz===2)continue;const cx=gx*90+45,cz=gz*90+45;for(let b=0;b<3;b++){
   const x=cx+(b-1)*21+(Math.random()-.5)*5,z=cz+(Math.random()-.5)*28,w=13+Math.random()*7,d=13+Math.random()*9,h=12+Math.random()*(b===1?42:25);
   const group=new THREE.Group(),base=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(palette[Math.floor(Math.random()*palette.length)]));base.position.y=h/2;base.castShadow=true;base.receiveShadow=true;group.add(base);
   const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.35,.45,d+.35),mat(0x42484a));roof.position.y=h+.2;group.add(roof);
@@ -18,7 +18,7 @@ export function makeCity(scene){
   for(const side of [-1,1])for(let floor=0;floor<floors;floor++)for(let col=0;col<cols;col++){const wx=-w/2+1.5+col*(w-3)/(cols-1),wy=1.9+floor*3.1,wz=side*(d/2+.055);const win=new THREE.Mesh(new THREE.BoxGeometry(.95,1.35,.09),winMat);win.position.set(wx,wy,wz);group.add(win);const win2=new THREE.Mesh(new THREE.BoxGeometry(.09,1.35,.95),winMat);win2.position.set(side*(w/2+.055),wy,-d/2+1.5+col*(d-3)/(cols-1));group.add(win2)}
   group.position.set(x,0,z);scene.add(group);city.colliders.push({x,z,w:w+1,d:d+1,h});city.districts.push({x,z,name:gz<0?'OLD TOWN':gx>1?'DOWNTOWN':'RESIDENTIAL'});
  }}
- for(let x=-360;x<=360;x+=45)for(let z=-360;z<=360;z+=45){if(Math.abs(x%90)<15||Math.abs(z%90)<15)continue;const tree=new THREE.Group(),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,3,7),mat(0x5a4431));trunk.position.y=1.5;tree.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.ConeGeometry(2.1-i*.35,3.2,8),mat(0x315a3b));crown.position.y=3.4+i*1.5;tree.add(crown)}tree.position.set(x+(Math.random()-.5)*12,0,z+(Math.random()-.5)*12);scene.add(tree)}
+ for(let x=-360;x<=360;x+=45)for(let z=-360;z<=360;z+=45){if((x>=-90&&x<=0&&z>=180&&z<=270)||Math.abs(x%90)<15||Math.abs(z%90)<15)continue;const tree=new THREE.Group(),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,3,7),mat(0x5a4431));trunk.position.y=1.5;tree.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.ConeGeometry(2.1-i*.35,3.2,8),mat(0x315a3b));crown.position.y=3.4+i*1.5;tree.add(crown)}tree.position.set(x+(Math.random()-.5)*12,0,z+(Math.random()-.5)*12);scene.add(tree)}
  for(let x=-400;x<=400;x+=45)for(let z=-400;z<=400;z+=45){if(Math.abs(x%90)>8&&Math.abs(z%90)>8)continue;const pole=new THREE.Group(),shaft=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,6,8),mat(0x30383b,.35,.7));shaft.position.y=3;pole.add(shaft);const arm=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,1.4),mat(0x30383b));arm.position.set(0,5.8,.55);pole.add(arm);const bulb=new THREE.Mesh(new THREE.BoxGeometry(.55,.16,.7),new THREE.MeshStandardMaterial({color:0xffe5b0,emissive:0xffcc77,emissiveIntensity:.7}));bulb.position.set(0,5.7,1.1);pole.add(bulb);pole.position.set(x,0,z);scene.add(pole)}
  return city;
 }
